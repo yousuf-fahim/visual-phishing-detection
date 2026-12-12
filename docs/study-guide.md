@@ -32,41 +32,35 @@ Every number here comes from the project's `results/` files. If you only remembe
 
 ## Part 2. Slide-by-slide guide (key points, not a script)
 
-Aim for about 10–12 minutes. One idea per slide; glance at the bold line, then talk.
+The deck has **12 main slides** (about 8–9 minutes), then a "Backup slides" divider (13) and three backups (14–16) shown only if asked. One idea per slide; glance at the bold line, then talk. The full timed version is in `presentation-script.pdf`.
 
-**1. Title.** Introduce yourself and your teammate by name. One line: "We tested whether a CNN can detect phishing from screenshots, and what it really learns." Mention the live demo link.
+**1. Title.** Introduce yourself and your teammate, Nusrat Jahan Tanha. One line: "We tested whether a CNN can detect phishing from screenshots, and what it really learns."
 
-**2. Outline.** Five parts: problem, data, models, results, insights. Under 20 seconds.
+**2. Problem.** **Attackers change URLs cheaply, but the page must look like the brand.** Four questions; Q4 (what the CNN looks at) is the heart of the project. Contribution: honest evaluation, not a new architecture.
 
-**3. Problem.** **Attackers change URLs cheaply, but the page must look like the brand.** Read the four research questions. Say RQ4 (what the CNN looks at) is the heart of the project. Our contribution is the honest evaluation, not a new architecture.
+**3. Data and leakage.** Phish360 (10,748, 2020–23, URL + HTML + screenshot) and Phish-IRIS (2,849, 2018). **The official split leaked: 15.5% of test pages had a copy in training.** Fix: image fingerprint (≤ 6 of 64 bits apart = copy) + same domain → groups; each group in one split; **0 groups cross.** Blank screenshots removed (168, 155 phishing).
 
-**4. Data.** **Phish360** (10,748 samples, 2020–23, URL + HTML + screenshot) is the main dataset; **Phish-IRIS** (2,849 screenshots, 2018, brand labels) is older. **Red card:** the official Phish360 split leaks: 15.5% of test pages have a copy or a same-domain page in training.
+**4. Shortcut floor.** **Before any neural network, file size, whiteness and colour give 0.853.** Legit = busy homepages, phishing = sparse login forms. Phish-IRIS 0.995. Every model must beat 0.85.
 
-**5. Splits.** Phishing kits get reused, so copies repeat. **Perceptual hash** = 64-bit fingerprint; ≤ 6 bits different = copy. Same domain also links pages. Linked pages form a group; each group goes entirely into train, validation or test: **0 groups cross.** Blank screenshots removed (168, of which 155 phishing).
+**5. Models.** Letterbox to 224×224, light augmentation, **no flips**. Small CNN from scratch, **MobileNetV3 fine-tuned (main)**, ResNet18 and DeiT-tiny frozen. URL: 29 features, LightGBM and an MLP. Fusion: early (one network) and late (average).
 
-**6. Shortcut floor.** **Before any neural network, file size, whiteness and colour give 0.853.** Why: legit = busy homepages, phishing = sparse login forms. Phish-IRIS is worse (0.995). Any CNN must clearly beat 0.85.
+**6. Transfer learning.** **0.967 vs 0.939 from scratch.** Overfitting after epoch 5–8; early stopping keeps the best epoch.
 
-**7. Models.** Screenshot → letterbox to 224×224 (keep aspect, pad grey), light augmentation, **no flips**. Three image approaches: small CNN from scratch, **MobileNetV3 fine-tuned (main model)**, ResNet18 and DeiT-tiny frozen. URL → 29 text features → LightGBM and an MLP; URLs never visited. Fusion: early (concatenate, one MLP) and late (average).
+**7. Main result (Q1).** Share of phishing caught when only 1 in 100 legit pages may be flagged. Screenshot 0.967 ≈ URL 0.961. **Late fusion 0.984, 77% caught** vs 59% and 47%. Different mistakes. Test used once.
 
-**8. Transfer learning.** Pretrained ImageNet weights already know edges, text strokes and layouts; with ~7,500 training images that beats learning from zero: **0.967 vs 0.939.** Learning curves: **overfitting after epoch 5–8**; early stopping keeps the best validation epoch.
+**8. Grad-CAM (Q4).** **Heat below the form and footer, not on the logo.** Shortcut-hard pages: **0.967 → 0.809.** False alarms = real login pages; misses = homepage clones.
 
-**9. Main result (RQ1).** Metric: share of phishing caught when only 1 in 100 legit pages may be flagged. Screenshot 0.967 ≈ URL 0.961 in ROC-AUC. **Late fusion 0.984, 77% caught** vs 59% (URL) and 47% (screenshot). Different mistakes → fusion helps. Test set used once.
+**9. Live check.** 11 genuine websites: content pages 0%, **every real login page 97.6–99.95%.** Say first: "That's why it must be combined with the URL." Optional live demo here.
 
-**10. Grad-CAM (RQ4).** Heat on phishing pages sits **below the form and in the footer, not on the logo.** On 288 "shortcut-hard" pages (where simple stats point the wrong way): **0.967 → 0.809.** False alarms are real login pages; misses are clones of busy homepages.
+**10. Generalization (Q2–3).** Cross-dataset 0.931 / 0.910, non-English 0.940. **Ranking holds; strict detection roughly halves.** URL model doesn't drop on languages; fusion 0.978. No dates → no time split.
 
-**11. Live check.** 11 genuine websites through the deployed model. Wikipedia, BBC, BUBT: 0%. **Every real login page: 97.6–99.95%.** Say it before they do: "That's why it must be combined with the URL."
+**11. Findings and limits.** Fusion works; the CNN partly learned a shortcut; it weakens under shift. Limits: dataset bias (measured, not removed), Phish-IRIS caveats, no dates or attacker tests, CPU only.
 
-**12. Generalization (RQ2–3).** Cross-dataset: 0.931 and 0.910. English → non-English: 0.940. **Ranking mostly survives; strict-threshold detection roughly halves.** The URL model doesn't drop on other languages; fusion stays at 0.978. No per-sample dates, so no true time split.
+**12. Thank you.** Invite questions.
 
-**13. Demo.** If possible, show it: drop a Wikipedia screenshot (≈0%), then a real login page (≈99%). Runs in the browser (ONNX + WebAssembly), nothing uploaded, preprocessing bit-identical to training.
+**Backups:** 14 robustness, 15 brand identification, 16 training setup. Slide 13 is only the divider.
 
-**14. Takeaways.** Fusion works; the CNN partly learned a shortcut; it weakens under shift; benchmarks need legitimate login pages. If short on time, say only 01 and 02.
-
-**15. Limitations.** Say them confidently: dataset bias (measured, not removed), Phish-IRIS caveats, no dates and no adversarial test, CPU only.
-
-**16. Thank you / Q&A.** Backup slides follow: robustness (17), brand ID (18), training setup (19). Jump to them when asked.
-
-**Demo checklist (night before):** open the demo link and the `test-images` folder; test that dragging works on the presentation laptop; keep `07_login_github.png` and `01_wikipedia_neural_network.png` ready. If Wi-Fi fails, skip the live demo and use slide 11.
+**Demo checklist (night before):** open the demo link and the `test-images` folder; test that dragging works on the presentation laptop; keep `07_login_github.png` and `01_wikipedia_neural_network.png` ready. If Wi-Fi fails, skip the live demo and use slide 9.
 
 ---
 
