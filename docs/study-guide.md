@@ -32,35 +32,41 @@ Every number here comes from the project's `results/` files. If you only remembe
 
 ## Part 2. Slide-by-slide guide (key points, not a script)
 
-The deck has **12 main slides** (about 8–9 minutes), then a "Backup slides" divider (13) and three backups (14–16) shown only if asked. One idea per slide; glance at the bold line, then talk. The full timed version is in `presentation-script.pdf`.
+The deck follows the standard research flow: **01 Introduction, 02 Motivation, 03 Problem Statement, 04 Research Objectives, 05 Literature Review, 06 Proposed Method, 07 Results, 08 Conclusion, 09 References.** 15 main slides (about 10 minutes), then a "Backup slides" divider (16) and four backups (17–20). The timed version is in `presentation-script.pdf`.
 
-**1. Title.** Introduce yourself and your teammate, Nusrat Jahan Tanha. One line: "We tested whether a CNN can detect phishing from screenshots, and what it really learns."
+**1. Title.** Introduce yourself and your teammate, Nusrat Jahan Tanha. One line: we detect phishing pages from screenshots with neural networks, and check what the network really learns.
 
-**2. Problem.** **Attackers change URLs cheaply, but the page must look like the brand.** Four questions; Q4 (what the CNN looks at) is the heart of the project. Contribution: honest evaluation, not a new architecture.
+**2. Outline.** Nine sections, the usual research flow. Under 20 seconds.
 
-**3. Data and leakage.** Phish360 (10,748, 2020–23, URL + HTML + screenshot) and Phish-IRIS (2,849, 2018). **The official split leaked: 15.5% of test pages had a copy in training.** Fix: image fingerprint (≤ 6 of 64 bits apart = copy) + same domain → groups; each group in one split; **0 groups cross.** Blank screenshots removed (168, 155 phishing).
+**3. 01 Introduction.** Screenshot models (CNN from scratch, MobileNetV3 fine-tuned, frozen ResNet18 and a ViT), a URL model with fusion, and a browser demo. Built carefully: leak-free splits, 3 seeds, test set used once.
 
-**4. Shortcut floor.** **Before any neural network, file size, whiteness and colour give 0.853.** Legit = busy homepages, phishing = sparse login forms. Phish-IRIS 0.995. Every model must beat 0.85.
+**4. 02 Motivation.** **Addresses are cheap to change; the look must match the brand.** Fake designs are reused for years (97 identical designs across the 2018 and 2020–23 datasets). People judge a site by its look.
 
-**5. Models.** Letterbox to 224×224, light augmentation, **no flips**. Small CNN from scratch, **MobileNetV3 fine-tuned (main)**, ResNet18 and DeiT-tiny frozen. URL: 29 features, LightGBM and an MLP. Fusion: early (one network) and late (average).
+**5. 03 Problem Statement.** Papers report 98–99%, but: **leaky test sets** (15.5% of the official test pages have a copy in training), **shortcuts** (file size and colour alone give 0.85), and **untested generalization**.
 
-**6. Transfer learning.** **0.967 vs 0.939 from scratch.** Overfitting after epoch 5–8; early stopping keeps the best epoch.
+**6. 04 Research Objectives.** Fair benchmark; compare and fuse models; test generalization; explain the model and ship a demo.
 
-**7. Main result (Q1).** Share of phishing caught when only 1 in 100 legit pages may be flagged. Screenshot 0.967 ≈ URL 0.961. **Late fusion 0.984, 77% caught** vs 59% and 47%. Different mistakes. Test used once.
+**7. 05 Literature Review.** Phish-IRIS 2018 (colour/edge descriptors + SVM/RF), VisualPhishNet 2020 (learned visual similarity), Phishpedia 2021 (logo + domain check), CrossPhire 2026 (URL + HTML + screenshot; released Phish360). **Gap:** in-distribution accuracy only; leakage, shortcuts, languages and explanations rarely checked. Our contribution is the evaluation, not a new architecture.
 
-**8. Grad-CAM (Q4).** **Heat below the form and footer, not on the logo.** Shortcut-hard pages: **0.967 → 0.809.** False alarms = real login pages; misses = homepage clones.
+**8. 06 Proposed Method, Data.** Fingerprint (≤ 6 of 64 bits apart = copy) + same site → groups → 70/15/15 split, **0 groups cross.** 168 blank screenshots removed (155 phishing). Shortcut floor 0.85.
 
-**9. Live check.** 11 genuine websites: content pages 0%, **every real login page 97.6–99.95%.** Say first: "That's why it must be combined with the URL." Optional live demo here.
+**9. 06 Proposed Method, Models.** Letterbox to 224×224, light augmentation, **no flips**. CNN from scratch, **MobileNetV3 fine-tuned (main; 0.967 vs 0.939 from scratch)**, ResNet18 and ViT frozen. URL: 29 features, LightGBM and an MLP. Fusion: early (one network) and late (average).
 
-**10. Generalization (Q2–3).** Cross-dataset 0.931 / 0.910, non-English 0.940. **Ranking holds; strict detection roughly halves.** URL model doesn't drop on languages; fusion 0.978. No dates → no time split.
+**10. 07 Results, Accuracy.** Screenshot 0.967 ≈ URL 0.961. **Late fusion 0.984, catches 77%** (vs 59% and 47%) at 1 false alarm per 100 legit pages. Different mistakes.
 
-**11. Findings and limits.** Fusion works; the CNN partly learned a shortcut; it weakens under shift. Limits: dataset bias (measured, not removed), Phish-IRIS caveats, no dates or attacker tests, CPU only.
+**11. 07 Results, Explainability.** Grad-CAM: attention below the form, not on the logo. **Real login pages score 98–100% phishing**; homepage clones missed; **0.967 → 0.809** where the shortcut fails. Optional live demo here.
 
-**12. Thank you.** Invite questions.
+**12. 07 Results, Generalization.** Another dataset 0.93 / 0.91; other languages 0.964 → 0.940; strict detection roughly halves. URL model holds; fusion 0.978. No dates → no time split.
 
-**Backups:** 14 robustness, 15 brand identification, 16 training setup. Slide 13 is only the divider.
+**13. 08 Conclusion.** Fusion works; the CNN partly learned a shortcut; it weakens on new data. Next: legit login pages in training, evasion tests, dated data, GPU.
 
-**Demo checklist (night before):** open the demo link and the `test-images` folder; test that dragging works on the presentation laptop; keep `07_login_github.png` and `01_wikipedia_neural_network.png` ready. If Wi-Fi fails, skip the live demo and use slide 9.
+**14. 09 References.** Point, don't read.
+
+**15. Thank you.** Invite questions.
+
+**Backups:** 17 full results table, 18 robustness, 19 brand identification, 20 training setup. Slide 16 is only the divider.
+
+**Demo checklist (night before):** open the demo link and the `test-images` folder; test that dragging works on the presentation laptop; keep `07_login_github.png` and `01_wikipedia_neural_network.png` ready. If Wi-Fi fails, skip the live demo and use slide 11.
 
 ---
 
@@ -329,6 +335,14 @@ A normal softmax classifier must choose one known class even for an unknown bran
 76. **Why ROC-AUC and not just F1?** AUC is threshold-free and insensitive to class balance; F1 depends on the chosen threshold.
 77. **Explain how you computed 77%.** Choose the threshold where 1% of legit test pages are flagged; 77% of phishing pages score above it (late fusion, mean of 3 seeds).
 78. **Why does the GitHub homepage score 90%?** It's mostly empty with a sign-up box, which looks like the sparse phishing pages the model learned.
+
+### M. Literature review
+79. **What did Phish-IRIS (2018) do?** Built a 14-brand screenshot dataset and classified it with compact colour and edge descriptors (MPEG-7 style) using SVM and random forests. Hand-made features, no deep network.
+80. **What is VisualPhishNet (2020)?** A deep network trained to measure visual similarity between a page and a list of protected brand pages; a page that looks like PayPal but isn't PayPal's site is flagged.
+81. **What is Phishpedia (2021)?** Detects the brand logo on a page, identifies the brand, and checks whether the page's domain belongs to that brand. Combines vision with a domain check.
+82. **What is CrossPhire (2026)?** The Phish360 authors' detector that learns jointly from URL, HTML and screenshot; the same paper released Phish360.
+83. **How is your work different from these?** We don't propose a new detector. We measure how trustworthy screenshot detection is: leak-free splits, a shortcut floor, cross-dataset and cross-language tests, and explanations of what the CNN relies on.
+84. **Why does Phishpedia's idea relate to your finding?** Our CNN ignores logos and keys on page sparsity. A logo-plus-domain check, like Phishpedia's, targets the brand directly and would avoid flagging genuine login pages.
 
 ---
 
