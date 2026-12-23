@@ -24,3 +24,5 @@ tqdm==4.70.1
 tldextract==5.4.0
 langdetect==1.0.9
 beautifulsoup4==4.15.0
+# optional: only to run notebooks/visual_phishing_detection.ipynb
+ipykernel==7.4.0
