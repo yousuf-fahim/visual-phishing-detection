@@ -75,10 +75,6 @@ Wikipedia, BBC and the BUBT homepage score 0%, while the *genuine* GitHub, Googl
 
 **Bonus: What would you do next?** Add legitimate *login* pages to training and test data (the key missing piece), dated samples for a real cross-time test, an adversarial evaluation, and a logo-vs-domain consistency check like Phishpedia's.
 
-## 5-slide outline (about 7 minutes)
+## Presentation deck
 
-1. **Problem and questions.** Phishing pages copy brands visually. Can a CNN detect them from screenshots, and does it *really* look at phishing cues? State RQ1-RQ4 and the two datasets (Phish360 2020-23, Phish-IRIS 2018).
-2. **Doing the data right.** The official split leaks 15.5%, so we used grouped splits. Trivial statistics reach 0.853 / 0.995 (show `results/phase1/shortcut_features.png`). This sets the floor.
-3. **Main result (RQ1).** The test table: URL 0.961, image 0.967, late fusion 0.984. TPR@1%FPR rises from 47-59% to 77% (show `results/phase4/ablation.png`).
-4. **What it actually learned (RQ4).** Shortcut-hard pages: 0.967 to 0.809. Grad-CAM mean maps and the error examples: legitimate login pages flagged, homepage clones missed (show `results/phase7/gradcam_mean.png`).
-5. **Generalization and takeaways (RQ2-3).** Cross-dataset 0.931 / 0.910, non-English 0.940, TPR halves (show `results/phase5/generalization.png`). Takeaway: screenshots complement URLs; benchmarks need legitimate login pages and shortcut baselines. Live demo: drop a Wikipedia page (0%), then the real PayPal login (99.95%).
+The final deck (`docs/pdf/slides.pdf`, 15 main slides + backups) follows the research flow: Introduction, Motivation, Problem Statement, Research Objectives, Literature Review, Proposed Method, Results, Conclusion, References. Key points per slide are in `docs/pdf/presentation-script.pdf` and in the deck's speaker notes. Live demo: drop a Wikipedia screenshot (0%), then the real GitHub login page (99.7%).

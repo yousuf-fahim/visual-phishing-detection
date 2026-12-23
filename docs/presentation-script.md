@@ -1,115 +1,105 @@
 # Presentation Script (key points)
 
-**Total: about 11 minutes**, then questions. Bold = the one line to say if you blank. Arrows (→) are your bridge to the next slide. Speak to the room, glance at the bold line.
+**Total: about 10 minutes** for 15 slides, then questions. The deck follows the standard research flow: Introduction → Motivation → Problem Statement → Research Objectives → Literature Review → Proposed Method → Results → Conclusion → References. Bold = the one line to say if you blank. Arrows (→) bridge to the next slide.
 
 ---
 
 **1. Title** · 30 s
 - Good morning. I'm Yousuf Sharif Fahim; my teammate is Nusrat Jahan Tanha.
-- **"We tested whether a neural network can detect phishing websites from a screenshot alone, and what it actually learns."**
-- There's a live demo; I'll show it near the end.
+- **"Our project detects phishing web pages from screenshots with neural networks, and checks what the network really learns."**
 - → "Here's how the talk is organised."
 
 **2. Outline** · 15 s
-- Problem, data, models, results, and what the network learned.
-- → "First, why screenshots at all?"
+- Nine parts, the usual research flow: from the problem and past work to our method, results and conclusion.
+- → "First, what the project is."
 
-**3. Problem** · 45 s
-- **"An attacker can change a URL in seconds, but the page must still look like the brand."** So appearance is a natural signal.
-- Four questions: screenshot vs URL and fusion; another dataset; other languages; and most important, what the CNN looks at.
-- Our contribution is a careful, honest evaluation, not a new architecture.
-- → "We used two public datasets."
+**3. 01 · Introduction** · 40 s
+- Three parts: screenshot models (a CNN from scratch, a fine-tuned MobileNetV3, frozen ResNet18 and a Vision Transformer), a URL model with fusion, and a browser demo.
+- **"We trained them on about 10,700 web-page screenshots and tested how far they can be trusted."**
+- Built carefully: leak-free splits, three training runs per model, test set used once.
+- → "Why screenshots at all?"
 
-**4. Data** · 45 s
-- Phish360: about 10,700 samples, 2020 to 2023, with URL, HTML and screenshot. Phish-IRIS: about 2,800 screenshots from 2018.
-- **"The official split leaks: 15.5% of its test pages have a copy in training."** That would inflate any score.
-- → "So we rebuilt the splits."
+**4. 02 · Motivation** · 45 s
+- **"An attacker can change a web address in minutes, but the page must still look like the brand."**
+- Fake designs are reused for years: we found 97 identical phishing designs in both a 2018 and a 2020–23 dataset.
+- Real need: people judge a site by its look, so a detector that sees what the user sees could warn them.
+- → "But there's a problem with the published results."
 
-**5. Splits** · 45 s
-- Phishing kits are reused, so the same page appears many times.
-- A perceptual hash is a 64-bit image fingerprint; six bits or fewer apart counts as a copy. Same domain also links pages.
-- **"Each group of copies goes entirely into train, validation or test. Zero groups cross."**
-- We also removed blank screenshots, which were almost all phishing.
-- → "Before training anything, we checked for shortcuts."
+**5. 03 · Problem Statement** · 45 s
+- Screenshot detectors report 98–99%, but three problems can inflate that.
+- **Leaky test sets:** 15.5% of the official test pages have a copy in training.
+- **Shortcuts:** file size and colour alone give 0.85, because legit pages are busy homepages and phishing pages are sparse forms.
+- **Untested generalization:** other eras and languages are rarely checked.
+- → "So we set four goals."
 
-**6. Shortcut floor** · 45 s
-- **"File size, whiteness and colour alone already give ROC-AUC 0.85, with no neural network."**
-- Why: legitimate pages here are busy homepages; phishing pages are sparse login forms.
-- On Phish-IRIS it's 0.995, because the image format gives the label away.
-- So 0.85 is the floor every model must beat.
-- → "Here are the models we built."
+**6. 04 · Research Objectives** · 30 s
+- **"Build a fair benchmark; compare and fuse models; test generalization; explain the model and ship a demo."**
+- → "Here's what earlier work did."
 
-**7. Models** · 60 s
-- Screenshots are letterboxed to 224 by 224: resized keeping the shape, padded with grey. Light augmentation, no flips, because page layout has meaning.
-- Three image approaches: **a small CNN from scratch, a pretrained MobileNetV3 we fine-tuned (our main model), and frozen ResNet18 and a Vision Transformer.**
-- The URL side uses 29 text features with LightGBM and an MLP. We never visit the URLs.
-- Fusion: early, which joins the features into one network; late, which averages the two predictions.
-- → "Which image network worked best?"
+**7. 05 · Literature Review** · 50 s
+- 2018 Phish-IRIS used hand-made colour and edge features. 2020 VisualPhishNet learned visual similarity to known brands. 2021 Phishpedia checks the logo against the domain. 2026 CrossPhire combines URL, HTML and screenshot, and released our main dataset.
+- **"The gap: accuracy is reported, but leakage, shortcuts, languages and what the network relies on are rarely checked."**
+- So our contribution is the careful evaluation, not a new architecture.
+- → "Our method has two steps."
 
-**8. Transfer learning** · 45 s
-- **"The pretrained network wins: 0.967 versus 0.939 for the CNN from scratch."** It already knows edges, text and layouts from ImageNet.
-- The curves show overfitting after about epoch 5 to 8: training loss keeps falling, validation loss rises. Early stopping keeps the best epoch.
-- → "Now the main comparison."
+**8. 06 · Proposed Method, Data** · 45 s
+- **"Step one: make the test fair before training anything."**
+- An image fingerprint finds copies; same-site pages are linked; each group stays in one split, so zero copies cross.
+- We removed blank screenshots and measured the shortcut floor: 0.85 is the bar every network must beat.
+- → "Step two, the models."
 
-**9. Main result** · 60 s
-- The bars show how much phishing we catch if we allow only 1 false alarm per 100 legitimate pages.
-- Screenshot and URL are statistically tied: 0.967 and 0.961.
-- **"Combining them catches 77%, against 59% for URL and 47% for the screenshot. They make different mistakes."**
-- The test set was used only once, averaged over three runs.
-- → "But what is the CNN actually looking at?"
+**9. 06 · Proposed Method, Models** · 55 s
+- Screenshots resized to 224 by 224 keeping their shape, light augmentation, no flips because layout has meaning.
+- Three image approaches; **the pretrained MobileNetV3 we fine-tuned is our main model, and it beat the CNN from scratch, 0.967 to 0.939.**
+- URL side: 29 text features with LightGBM and an MLP; we never visit the URLs.
+- Fusion: early joins the features; late averages the predictions.
+- → "Now the results."
 
-**10. Grad-CAM** · 60 s
-- Grad-CAM highlights the regions that pushed the decision.
-- **"On phishing pages, it looks below the login form and at the footer, not at the logo."**
-- On pages where the simple statistics point the wrong way, it drops from 0.967 to 0.809.
-- Its false alarms are real login pages; its misses are copies of busy homepages.
-- → "We tested this on real websites."
+**10. 07 · Results, Accuracy** · 50 s
+- The bars: phishing caught when only 1 in 100 legitimate pages may be flagged.
+- Screenshot and URL tie at about 0.96 ROC-AUC.
+- **"They make different mistakes, so fusion reaches 0.984 and catches 77%."**
+- → "But what does the CNN actually look at?"
 
-**11. Live check** · 45 s
-- Eleven genuine websites through our deployed model.
-- Wikipedia, BBC and our university's homepage: 0%.
-- **"Every real login page, from GitHub, Google, Microsoft, PayPal and Facebook, scores about 98 to 100% phishing."**
-- The model learned "login page", not "fake brand". That's why it must be combined with the URL.
+**11. 07 · Results, Explainability** · 55 s
+- Grad-CAM shows the network looks below the login form, not at the logo.
+- **"Real login pages of GitHub, Google, PayPal and others all score 98 to 100% phishing."**
+- Copied homepages slip through, and accuracy drops from 0.967 to 0.809 where the shortcut fails.
+- It learned "login page", not "fake brand". That's why it needs the URL.
+- Optional live demo here: Wikipedia, then the GitHub login.
 - → "How does it handle new data?"
 
-**12. Generalization** · 45 s
-- Trained on one dataset, tested on the other: 0.93 and 0.91. Trained on English pages, tested on others: 0.94.
-- **"Ranking mostly survives, but at the strict setting it catches about half as much."**
-- The URL model doesn't drop on other languages, and fusion stays at 0.98.
-- → "Let me show it working."
+**12. 07 · Results, Generalization** · 40 s
+- Another dataset: 0.93 and 0.91. Other languages: 0.964 drops to 0.940.
+- **"It still ranks well, but at the strict setting it catches about half as much."**
+- The URL model holds on other languages; fusion stays at 0.978.
+- → "To conclude."
 
-**13. Demo** · 45 s (+ live demo if possible)
-- It runs entirely in the browser; nothing is uploaded.
-- Live: drop the Wikipedia screenshot (about 0%), then the real GitHub login page (about 99%).
-- **"Same pattern: it reacts to the login layout."**
-- → "To sum up."
+**13. 08 · Conclusion** · 40 s
+- **Fusion works. The CNN partly learned a shortcut. It weakens on new data.**
+- Next steps: legitimate login pages in training, evasion tests, dated data, larger models on a GPU.
 
-**14. Takeaways** · 45 s
-- **Fusion works:** 0.984, 77% caught.
-- **The CNN partly learned a shortcut.**
-- It weakens under shift.
-- Benchmarks need legitimate login pages and shortcut checks, not just accuracy.
-- → "We're also clear about the limits."
+**14. 09 · References** · 10 s
+- "These are our main references." Don't read them aloud.
 
-**15. Limitations** · 30 s
-- Dataset bias we measured but couldn't remove; Phish-IRIS caveats; no dates and no attacker testing; CPU only.
-- → "Thank you."
-
-**16. Thank you** · 10 s
+**15. Thank you** · 10 s
 - **"Thank you. I'm happy to take questions."**
 
 ---
 
-## If a question comes up, jump to
+## Backup slides (only if asked)
 
 | Question about | Go to |
 |---|---|
-| Robustness, blur, compression | Slide 17 |
-| Brand identification, unknown brands | Slide 18 |
-| Training details (loss, optimizer, lr, epochs) | Slide 19 |
-| Leakage or splits | Slide 5 |
-| Why fusion helps | Slide 9 |
-| What the model looks at | Slides 10–11 |
+| Exact scores, every model | Slide 17 |
+| Robustness, blur, compression | Slide 18 |
+| Brand identification, unknown brands | Slide 19 |
+| Training details (loss, optimizer, lr, epochs) | Slide 20 |
+| Leakage or splits | Slide 8 |
+| Why fusion helps | Slide 10 |
+| What the model looks at | Slide 11 |
+
+Slide 16 is only the "Backup slides" divider: skip past it.
 
 ## If you blank on a question
 1. Repeat the question back slowly; it buys time.
